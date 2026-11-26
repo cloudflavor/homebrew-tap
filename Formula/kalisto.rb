@@ -55,9 +55,11 @@ class Kalisto < Formula
     bin.install "kalisto"
     return unless OS.linux?
 
+    # Homebrew strips the archive's single top-level directory while staging, so
+    # the release binary sits directly in the resource's working directory.
     arch = Hardware::CPU.arm? ? "aarch64" : "x86_64"
     resource("firecracker").stage do
-      bin.install "release-v1.18.0-#{arch}/firecracker-v1.18.0-#{arch}" => "firecracker"
+      bin.install Dir["firecracker-v*-#{arch}"].first => "firecracker"
     end
   end
 
