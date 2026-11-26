@@ -52,6 +52,34 @@ Check the installed version:
 parley --version
 ```
 
+## Kalisto
+
+Kalisto runs local k3s clusters: Apple containers by default on macOS, and
+Firecracker microVMs on Linux.
+
+```bash
+brew tap cloudflavor/tap
+brew install cloudflavor/tap/kalisto
+```
+
+The formula installs the CLI plus the host tools the backend needs. On macOS 26
+and newer it depends on Apple's `container`; start that service in your login
+session before `kalisto pull`. On Linux it installs Firecracker and the networking,
+SSH, checksum and decompression tools, but you still supply a
+Firecracker-compatible kernel and raw ext4 rootfs.
+
+```bash
+kalisto pull --addons cni/cilium \
+  --firecracker-kernel <kernel> --firecracker-rootfs <rootfs>
+```
+
+Formula maintenance differs from the other products here: `Formula/kalisto.rb` is
+generated from the published release archives by
+`scripts/release/homebrew.py render` in the Kalisto repository, and the release
+workflow commits the result to this tap after each stable `vMAJOR.MINOR.PATCH`
+release. Do not hand-edit the version, `url` or `sha256` values; change the
+generator instead.
+
 ## How to Release
 
 1. Publish the new Opal release on GitHub.
@@ -85,6 +113,11 @@ parley --version
    brew livecheck cloudflavor/tap/opal-cli
    brew upgrade cloudflavor/tap/opal-cli
    ```
+
+Kalisto follows the same sequence with one difference: its formula is generated
+from the published release archives by `scripts/release/homebrew.py render` in the
+Kalisto repository, and the release workflow commits it here after each stable
+`vMAJOR.MINOR.PATCH` release. Regenerate rather than hand-edit it.
 
 Notes:
 
